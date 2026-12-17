@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kho kiến thức cá nhân - lưu và tìm lại những nội dung hay." />
+    <title>MindShelf — Kho kiến thức cá nhân</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Thanh điều hướng">
+        <a class="brand" href="#" aria-label="MindShelf">
+          <span class="brand-mark">M</span>
+          <span>MindShelf</span>
+        </a>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="all" type="button">
+            <span aria-hidden="true">⌂</span><span>Tất cả</span>
+          </button>
+          <button class="nav-item" data-view="favorites" type="button">
+            <span aria-hidden="true">☆</span><span>Yêu thích</span>
+          </button>
+          <button class="nav-item" data-view="recent" type="button">
+            <span aria-hidden="true">↻</span><span>Gần đây</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-block">
+          <p class="sidebar-label">Danh mục</p>
+          <div id="categoryNav" class="category-nav"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="themeToggle" class="quiet-button" type="button">
+            <span id="themeIcon" aria-hidden="true">☾</span>
+            <span id="themeText">Chế độ tối</span>
+          </button>
+          <button id="exportButton" class="quiet-button" type="button">
+            <span aria-hidden="true">⇩</span><span>Sao lưu dữ liệu</span>
+          </button>
+          <label class="quiet-button import-label" for="importInput">
+            <span aria-hidden="true">⇧</span><span>Khôi phục dữ liệu</span>
+          </label>
+          <input id="importInput" type="file" accept=".json,application/json" hidden />
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <button id="menuButton" class="icon-button mobile-only" type="button" aria-label="Mở menu">☰</button>
+          <div class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Tìm trong kho kiến thức..." autocomplete="off" />
+            <button id="voiceSearchButton" class="voice-button" type="button" aria-label="Tìm bằng giọng nói">◉</button>
+            <kbd>⌘ K</kbd>
+          </div>
+          <button id="addButton" class="primary-button" type="button">
+            <span aria-hidden="true">＋</span><span>Thêm kiến thức</span>
+          </button>
+        </header>
+
+        <section class="hero">
+          <div>
+            <p class="eyebrow">KHO KIẾN THỨC CÁ NHÂN</p>
+            <h1>Lưu lại điều hay.<br /><em>Đọc lại khi cần.</em></h1>
+            <p class="hero-copy">Một không gian yên tĩnh để lưu script, ý tưởng và những kiến thức đáng nhớ.</p>
+          </div>
+          <div class="hero-stats" aria-label="Thống kê kho kiến thức">
+            <div><strong id="articleCount">0</strong><span>nội dung</span></div>
+            <div><strong id="favoriteCount">0</strong><span>yêu thích</span></div>
+            <div><strong id="categoryCount">0</strong><span>chủ đề</span></div>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">BỘ SƯU TẬP</p>
+              <h2 id="sectionTitle">Tất cả kiến thức</h2>
+            </div>
+            <div id="filterChips" class="filter-chips" aria-label="Bộ lọc chủ đề"></div>
+          </div>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <div class="empty-icon">⌕</div>
+            <h3>Không tìm thấy nội dung</h3>
+            <p>Hãy thử từ khóa khác hoặc thêm kiến thức mới.</p>
+          </div>
+
+          <div id="articleGrid" class="article-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <aside id="detailPanel" class="detail-panel" aria-hidden="true" aria-label="Chi tiết nội dung">
+      <div class="detail-header">
+        <button id="closeDetail" class="icon-button" type="button" aria-label="Đóng">×</button>
+        <div class="detail-actions">
+          <button id="favoriteDetail" class="icon-button" type="button" aria-label="Yêu thích">☆</button>
+          <button id="speakDetail" class="secondary-button" type="button">Nghe script</button>
+          <button id="copyDetail" class="secondary-button" type="button">Sao chép script</button>
+        </div>
+      </div>
+      <div id="detailContent" class="detail-content"></div>
+    </aside>
+
+    <dialog id="addDialog" class="dialog">
+      <form id="addForm" method="dialog">
+        <div class="dialog-header">
+          <div>
+            <p class="eyebrow">THÊM VÀO KHO</p>
+            <h2>Lưu kiến thức mới</h2>
+          </div>
+          <button id="closeDialog" class="icon-button" type="button" aria-label="Đóng">×</button>
+        </div>
+
+        <label>
+          <span>Tiêu đề</span>
+          <input name="title" required maxlength="120" placeholder="Ví dụ: Câu chuyện về con bò cười" />
+        </label>
+
+        <div class="form-row">
+          <label>
+            <span>Chủ đề</span>
+            <input name="category" required maxlength="30" placeholder="Lịch sử" />
+          </label>
+          <label>
+            <span>Thời lượng</span>
+            <input name="duration" maxlength="20" placeholder="2 phút 38 giây" />
+          </label>
+        </div>
+
+        <label>
+          <span>Tóm tắt</span>
+          <textarea name="summary" required rows="3" maxlength="280" placeholder="Nội dung chính trong vài câu..." spellcheck="true" lang="vi"></textarea>
+        </label>
+
+        <label>
+          <span>Script / ghi chú</span>
+          <textarea id="contentInput" name="content" required rows="8" placeholder="Dán script hoặc ghi chú kiến thức vào đây..." spellcheck="true" lang="vi"></textarea>
+          <div class="writing-tools">
+            <button id="voiceDictateButton" class="secondary-button" type="button">◉ Nhập bằng giọng nói</button>
+            <button id="spellCheckButton" class="secondary-button" type="button">✓ Kiểm tra chính tả</button>
+            <span id="voiceStatus" class="tool-status" aria-live="polite"></span>
+          </div>
+          <div id="spellCheckOutput" class="spell-check-output" aria-live="polite" hidden></div>
+        </label>
+
+        <label>
+          <span>Link nguồn (không bắt buộc)</span>
+          <input name="source" type="url" placeholder="https://..." />
+        </label>
+
+        <div class="dialog-footer">
+          <button id="cancelDialog" class="secondary-button" type="button">Hủy</button>
+          <button class="primary-button" type="submit">Lưu vào kho</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
